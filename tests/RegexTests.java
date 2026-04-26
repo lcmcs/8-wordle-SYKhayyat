@@ -1,9 +1,7 @@
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
-import java.util.Arrays;
-import java.util.LinkedList;
-import java.util.List;
+import java.util.*;
 
 public class RegexTests {
     @Test
@@ -57,8 +55,94 @@ public class RegexTests {
         Assertions.assertTrue(Arrays.equals(expectedValues, isPalindrome));
     }
     @Test
-    public void WordleTest(){
-
-
+    public void WordleTest1(){
+        List<List<WordleResponse>> wordles = new LinkedList<>();
+        List<WordleResponse> responses1 = new LinkedList<>();
+        responses1.add(new WordleResponse('s', 0, LetterResponse.CORRECT_LOCATION));
+        responses1.add(new WordleResponse('h', 1, LetterResponse.WRONG_LETTER));
+        responses1.add(new WordleResponse('o', 2, LetterResponse.WRONG_LETTER));
+        responses1.add(new WordleResponse('u', 3, LetterResponse.WRONG_LOCATION));
+        responses1.add(new WordleResponse('t', 4, LetterResponse.WRONG_LETTER));
+        List<WordleResponse> responses2 = new LinkedList<>();
+        responses2.add(new WordleResponse('s', 0, LetterResponse.CORRECT_LOCATION));
+        responses2.add(new WordleResponse('u', 1, LetterResponse.CORRECT_LOCATION));
+        responses2.add(new WordleResponse('p', 2, LetterResponse.WRONG_LETTER));
+        responses2.add(new WordleResponse('e', 3, LetterResponse.WRONG_LETTER));
+        responses2.add(new WordleResponse('r', 4, LetterResponse.CORRECT_LOCATION));
+        wordles.add(responses1);
+        wordles.add(responses2);
+        List<String> correctAnswers = Regex.wordleMatches(wordles);
+        System.out.println("=========");
+        for (String s: correctAnswers){
+            System.out.println(s);
+        }
+        List<String> guessedAnswers = new ArrayList<>();
+        guessedAnswers.add("sugar");
+        boolean correct = false;
+        if (Objects.equals(correctAnswers, guessedAnswers)){
+            correct = true;
+        }
+        Assertions.assertTrue(correct);
+    }
+    @Test
+    public void WordleTest2(){
+        List<List<WordleResponse>> wordles = new LinkedList<>();
+        List<WordleResponse> responses1 = new LinkedList<>();
+        responses1.add(new WordleResponse('s', 0, LetterResponse.WRONG_LOCATION));
+        responses1.add(new WordleResponse('a', 1, LetterResponse.WRONG_LETTER));
+        responses1.add(new WordleResponse('s', 2, LetterResponse.WRONG_LETTER));
+        responses1.add(new WordleResponse('s', 3, LetterResponse.CORRECT_LOCATION));
+        responses1.add(new WordleResponse('y', 4, LetterResponse.WRONG_LETTER));
+        List<WordleResponse> responses2 = new LinkedList<>();
+        responses2.add(new WordleResponse('g', 0, LetterResponse.CORRECT_LOCATION));
+        responses2.add(new WordleResponse('l', 1, LetterResponse.CORRECT_LOCATION));
+        responses2.add(new WordleResponse('a', 2, LetterResponse.WRONG_LETTER));
+        responses2.add(new WordleResponse('s', 3, LetterResponse.CORRECT_LOCATION));
+        responses2.add(new WordleResponse('s', 4, LetterResponse.CORRECT_LOCATION));
+        wordles.add(responses1);
+        wordles.add(responses2);
+        List<String> correctAnswers = Regex.wordleMatches(wordles);
+        System.out.println("=========");
+        for (String s: correctAnswers){
+            System.out.println(s);
+        }
+        List<String> guessedAnswers = new ArrayList<>();
+        guessedAnswers.add("gloss");
+        boolean correct = false;
+        if (Objects.equals(correctAnswers, guessedAnswers)){
+            correct = true;
+        }
+        Assertions.assertTrue(correct);
+    }
+    @Test
+    public void WordleTest3(){
+        List<List<WordleResponse>> wordles = new LinkedList<>();
+        List<WordleResponse> responses1 = new LinkedList<>();
+        responses1.add(new WordleResponse('a', 0, LetterResponse.WRONG_LETTER));
+        responses1.add(new WordleResponse('e', 1, LetterResponse.WRONG_LETTER));
+        responses1.add(new WordleResponse('o', 2, LetterResponse.WRONG_LETTER));
+        responses1.add(new WordleResponse('n', 3, LetterResponse.WRONG_LETTER));
+        responses1.add(new WordleResponse('s', 4, LetterResponse.WRONG_LETTER));
+        List<WordleResponse> responses2 = new LinkedList<>();
+        responses2.add(new WordleResponse('r', 0, LetterResponse.WRONG_LETTER));
+        responses2.add(new WordleResponse('i', 1, LetterResponse.WRONG_LETTER));
+        responses2.add(new WordleResponse('t', 2, LetterResponse.WRONG_LETTER));
+        responses2.add(new WordleResponse('c', 3, LetterResponse.WRONG_LETTER));
+        responses2.add(new WordleResponse('h', 4, LetterResponse.WRONG_LETTER));
+        List<WordleResponse> responses3 = new LinkedList<>();
+        responses1.add(new WordleResponse('d', 0, LetterResponse.WRONG_LETTER));
+        responses1.add(new WordleResponse('u', 1, LetterResponse.WRONG_LETTER));
+        responses1.add(new WordleResponse('m', 2, LetterResponse.WRONG_LETTER));
+        responses1.add(new WordleResponse('p', 3, LetterResponse.WRONG_LETTER));
+        responses1.add(new WordleResponse('y', 4, LetterResponse.WRONG_LETTER));
+        wordles.add(responses1);
+        wordles.add(responses2);
+        wordles.add(responses3);
+        List<String> correctAnswers = Regex.wordleMatches(wordles);
+        System.out.println("=========");
+        for (String s: correctAnswers){
+            System.out.println(s);
+        }
+        Assertions.assertTrue(correctAnswers.isEmpty());
     }
 }

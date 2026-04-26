@@ -34,9 +34,10 @@ public class Regex {
                 FileReader fr = new FileReader("words.txt");
                 BufferedReader br = new BufferedReader(fr);
                 // BufferedReader is far faster. I used try with resources.
-                ) {
+        ) {
             List<Character> notIncludedList = new LinkedList<>();
             // This will hold all letters that returned grey.
+            List<Character> repeated = new LinkedList<>();
             LinkedList<Pattern> patterns = new LinkedList<>();
             // This will hold all the Regex patterns.
             char[] correctList = {'1', '1', '1', '1', '1'};
@@ -55,12 +56,20 @@ public class Regex {
             String correctString = getCorrectString(correctList);
             Pattern hasCorrectList = Pattern.compile(correctString, Pattern.CASE_INSENSITIVE);
             patterns.add(hasCorrectList);
-            String incorrectLettersString = getIncorrectLettersString(notIncludedList);
+            String incorrectLettersString = getIncorrectLettersString(notIncludedList, includedList, repeated);
             Pattern doesNotHaveIncorrectLetters = Pattern.compile(incorrectLettersString, Pattern.CASE_INSENSITIVE);
             patterns.add(doesNotHaveIncorrectLetters);
             String hasWrongSpots = getWrongSpotsString(wrongSpotList);
             Pattern doesNotHaveWrongSpots = Pattern.compile(hasWrongSpots, Pattern.CASE_INSENSITIVE);
             patterns.add(doesNotHaveWrongSpots);
+            for (Character c: repeated){
+                String tooMany = "^[a-z]*";
+                for (int i = 0; i < 5 - includedList.get(c); i++) {
+                    tooMany += "[^" + c + "][a-z]*";
+                }
+                tooMany += "$";
+                patterns.add(Pattern.compile(tooMany, Pattern.CASE_INSENSITIVE));
+            }
             getOtherPatterns(includedList, patterns);
             fillArrayList(br, fiveLetters, words);
             removeWrongWords(words, patterns);
@@ -124,7 +133,7 @@ public class Regex {
         return hasWrongSpots;
     }
 
-    private static String getIncorrectLettersString(List<Character> notIncludedList) {
+    private static String getIncorrectLettersString(List<Character> notIncludedList, HashMap<Character, Integer> includedList, List<Character> repeated) {
         String incorrectLettersString;
         if (notIncludedList.isEmpty()){
             incorrectLettersString = "^[a-z]*$";
@@ -132,7 +141,12 @@ public class Regex {
         else {
             String incorrectLetterBlock = "[^";
             for (Character c: notIncludedList) {
-                incorrectLetterBlock += c;
+                if (!includedList.containsKey(c)) {
+                    incorrectLetterBlock += c;
+                }
+                else {
+                    repeated.add(c);
+                }
             }
             incorrectLetterBlock += "]";
             incorrectLettersString = "^" + incorrectLetterBlock + "{5}$";
@@ -155,18 +169,34 @@ public class Regex {
 
     private static void fillUpLists(List<List<WordleResponse>> responses, char[] correctList, List<Character> notIncludedList, HashMap<Character, Integer> includedList, LinkedList<Character>[] wrongSpotList) {
         for (List<WordleResponse> l: responses){
+            HashMap<Character, Integer> tempIncludedList = new HashMap<>();
             for (WordleResponse response: l){
                 if (response.resp == LetterResponse.CORRECT_LOCATION){
                     correctList[response.index] = response.c;
-                } else if (response.resp == LetterResponse.WRONG_LETTER){
-                    notIncludedList.add(response.c);
-                } else if (response.resp == LetterResponse.WRONG_LOCATION){
-                    if (includedList.containsKey(response.c)){
-                        includedList.put(response.c, includedList.get(response.c) + 1);
+                }
+                if (response.resp == LetterResponse.WRONG_LOCATION || response.resp == LetterResponse.CORRECT_LOCATION){
+                    if (tempIncludedList.containsKey(response.c)){
+                        tempIncludedList.put(response.c, tempIncludedList.get(response.c) + 1);
                     } else {
-                        includedList.put(response.c, 1);
+                        tempIncludedList.put(response.c, 1);
                     }
-                    wrongSpotList[response.index].add(response.c);
+                    if (response.resp == LetterResponse.WRONG_LOCATION) {
+                        wrongSpotList[response.index].add(response.c);
+                    }
+                }
+                else if (response.resp == LetterResponse.WRONG_LETTER){
+                    notIncludedList.add(response.c);
+                }
+            }
+            if (tempIncludedList.isEmpty()){
+                continue;
+            }
+            for (Character c: tempIncludedList.keySet()){
+                if (!includedList.containsKey(c)){
+                    includedList.put(c, tempIncludedList.get(c));
+                }
+                else if (includedList.get(c) < tempIncludedList.get(c)){
+                    includedList.put(c, tempIncludedList.get(c));
                 }
             }
         }
